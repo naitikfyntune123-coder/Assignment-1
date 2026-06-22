@@ -1,5 +1,5 @@
 import { Input, Select } from "../../../components/ui";
-import { ChevronDown, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
 interface ProductsToolbarProps {
   search: string;
@@ -34,24 +34,22 @@ export const ProductsToolbar = ({
         />
       </div>
 
-      <div className="relative shadow-sm">
+      <div className="shadow-sm">
         <Select
           value={category}
           onChange={onCategoryChange}
           options={["All Categories", ...categories]}
           className="pr-10"
         />
-        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 stroke-1" />
       </div>
 
-      <div className="relative shadow-sm">
+      <div className="shadow-sm">
         <Select
           value={status}
           onChange={onStatusChange}
           options={["All Statuses", "Active", "Inactive"]}
           className="pr-10"
         />
-        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 stroke-1" />
       </div>
     </div>
   );

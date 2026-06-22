@@ -5,7 +5,7 @@ import { ProductsError } from "../features/products/components/products-error";
 import { ProductsEmpty } from "../features/products/components/products-empty";
 import { Table } from "../components/ui";
 import { productColumns } from "../features/products/lib/product-columns";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { ProductsToolbar } from "../features/products/components/products-toolbar";
 import { ProductsStats } from "../features/products/components/products-stats";
 
@@ -19,19 +19,20 @@ export const ProductsPage = () => {
   const [demoMode, setDemoMode] = useState<"data" | "empty" | "loading">(
     "data",
   );
-  const [previousMode, setPreviousMode] = useState<"data" | "empty">("data");
+
+  const previousModeRef = useRef<"data" | "empty">("data")
 
   useEffect(() => {
     if (demoMode === "loading") {
       const timer = setTimeout(() => {
-        setDemoMode(previousMode);
+        setDemoMode(previousModeRef.current);
       }, 2000);
 
       return () => clearTimeout(timer);
     }
-  }, [demoMode, previousMode]);
+  }, [demoMode]);
 
-  const { data, isLoading, isError, error } = useProducts();
+  const { data, isLoading, isError, error, refetch } = useProducts();
 
   const categories = useMemo(() => {
     return Array.from(new Set((data ?? []).map((product) => product.category)));
@@ -59,14 +60,12 @@ export const ProductsPage = () => {
 
   const showEmpty = demoMode === "empty";
 
-  if (isError) {
-    return <ProductsError message={(error as Error).message} />;
-  }
-
   let content;
 
   if (showLoading) {
     content = <ProductsLoading />;
+  } else if (isError) {
+    content = <ProductsError message={error?.message} />
   } else if (showEmpty) {
     content = <ProductsEmpty />;
   } else {
@@ -96,17 +95,27 @@ export const ProductsPage = () => {
           <button
             className="rounded-lg border-2 px-2 py-1 shadow-sm hover:bg-pink-50 cursor-pointer text=sm font-semibold"
             onClick={() => {
-              setPreviousMode(demoMode === "loading" ? previousMode : demoMode);
+              if (demoMode !== "loading") {
+                previousModeRef.current = demoMode
+              }
               setDemoMode("loading");
             }}
           >
             Demo loading
           </button>
+
+          <div className="flex justify-end">
+            <button
+              onClick={() => refetch()}
+              className="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-gray-100"
+            >
+              Retry
+            </button>
+          </div>
         </div>
       </div>
 
-      <ProductsStats products={filteredProducts} />
-
+      <ProductsStats products={isError ? undefined : filteredProducts} />
       <ProductsToolbar
         search={search}
         category={category}

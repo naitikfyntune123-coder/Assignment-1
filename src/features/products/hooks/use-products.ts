@@ -7,5 +7,6 @@ export const useProducts = () => {
   return useQuery({
     queryKey: productKeys.all,
     queryFn: getProducts,
+    retry:false
   });
 };

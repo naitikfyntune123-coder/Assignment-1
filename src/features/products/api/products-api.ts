@@ -5,9 +5,4 @@ export const getProducts = async(): Promise<Product[]> => {
     await new Promise((resolve) => setTimeout(resolve,1000));
 
     return products;
-    // return[];
 }
-
-// export const getProducts = async () => {
-//   throw new Error("API Failed");
-// };

@@ -1,6 +1,6 @@
 interface StatsCardProps {
   title: string;
-  value: number;
+  value: number | string;
 }
 
 export const StatsCard = ({

@@ -3,11 +3,21 @@ import { useMemo } from "react";
 import { StatsCard } from "../../../components/ui";
 
 interface ProductsStatsProps {
-  products: Product[];
+  products?: Product[];
 }
 
 export const ProductsStats = ({ products }: ProductsStatsProps) => {
   const stats = useMemo(() => {
+
+    if (!products) {
+      return {
+        total: "----",
+        active: "----",
+        inactive: "----",
+        categories: "----",
+      }
+    }
+
     let active = 0;
     let inactive = 0;
     let categories = new Set<string>();
